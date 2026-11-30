@@ -1,50 +1,51 @@
-import 'package:apps_warkop/widget/menu_makanan.dart';
 import 'package:flutter/material.dart';
 import '../models/model_menu.dart';
-import 'menu_minuman.dart';
-// import '../pages/order_page.dart';
-// import '../ultils_page/page_transition.dart';
+import 'menu_card.dart';
 
+class MenuGrid extends StatelessWidget {
+  final List<MenuModel> menus;
 
-class GridMinuman extends StatefulWidget {
-  final List<MenuModel> menuMinuman;
-
-  const GridMinuman({
-    super.key, required this.menuMinuman,
+  const MenuGrid({
+    super.key,
+    required this.menus,
   });
 
   @override
-  State<GridMinuman> createState() => _GridMinumanState();
-}
-
-class _GridMinumanState extends State<GridMinuman> {
-  @override
   Widget build(BuildContext context) {
-     if (widget.menuMinuman.isEmpty) {
-      return Center(
-        child: Text("Menu tidak ditemukan 😢"),
-      );
-    }
     return GridView.builder(
       shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: widget.menuMinuman.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // HP = 2 kolom
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.75,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: menus.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 0.72,
       ),
       itemBuilder: (context, index) {
-         final menu = widget.menuMinuman[index];
-         return MenuMinuman(menu: menu);
+        return MenuCard(menu: menus[index]);
       },
     );
   }
 }
 
+class GridMinuman extends StatelessWidget {
+  final List<MenuModel> menuMinuman;
+
+  const GridMinuman({
+    super.key,
+    required this.menuMinuman,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MenuGrid(menus: menuMinuman);
+  }
+}
+
 class GridMakanan extends StatelessWidget {
   final List<MenuModel> menuMakanan;
+
   const GridMakanan({
     super.key,
     required this.menuMakanan,
@@ -52,20 +53,6 @@ class GridMakanan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: menuMakanan.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2, // HP = 2 kolom
-        crossAxisSpacing: 10,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.75,
-      ),
-      itemBuilder: (context, index) {
-        final menu = menuMakanan[index];
-         return MenuMakanan(menu: menu);
-      },
-    );
+    return MenuGrid(menus: menuMakanan);
   }
 }

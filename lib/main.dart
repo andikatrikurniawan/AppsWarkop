@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
-import 'pages/started.dart';
 import 'package:provider/provider.dart';
+import 'core/theme/app_theme.dart';
+import 'pages/started.dart';
+import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
+import 'services/database_service.dart';
+import 'services/firebase_service.dart';
 
-void main (){
-  runApp(AppsWarkop());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await DatabaseService.instance.init();
+  await FirebaseService.instance.init();
+  runApp(const AppsWarkop());
 }
 
 class AppsWarkop extends StatelessWidget {
@@ -12,15 +19,20 @@ class AppsWarkop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  MultiProvider(
-       providers: [
+    return MultiProvider(
+      providers: [
         ChangeNotifierProvider(
-          create: (_) => CartProvider(),
+          create: (_) => AuthProvider()..initAuth(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CartProvider()..loadOrdersFromDatabase(),
         ),
       ],
       child: MaterialApp(
+        title: 'Warung Dayat',
         debugShowCheckedModeBanner: false,
-        home: Starded(),
+        theme: AppTheme.lightTheme,
+        home: const StartedPage(),
       ),
     );
   }

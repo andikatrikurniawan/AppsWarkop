@@ -1,44 +1,67 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../core/constants/app_colors.dart';
+import '../pages/profile_page.dart';
+import '../providers/auth_provider.dart';
+import '../ultils_page/page_transition.dart';
+import 'custom_avatar.dart';
 
-class ProfileItem extends StatelessWidget {
+class ProfileItem extends StatefulWidget {
   const ProfileItem({super.key});
 
   @override
+  State<ProfileItem> createState() => _ProfileItemState();
+}
+
+class _ProfileItemState extends State<ProfileItem> {
+  bool _isPressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size.width * 0.18;
+    final auth = context.watch<AuthProvider>();
+    final user = auth.currentUser;
+    final size = MediaQuery.of(context).size.width * 0.15;
 
-    return Stack(
-      children: [
-        Container(
-          width: size,
-          height: size,
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) => setState(() => _isPressed = false),
+      onTapCancel: () => setState(() => _isPressed = false),
+      onTap: () {
+        Navigator.push(
+          context,
+          PageTransition.fadeSlide(const ProfilePage()),
+        );
+      },
+      child: AnimatedScale(
+        scale: _isPressed ? 0.92 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOutCubic,
+        child: Container(
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                Colors.orange.shade400,
-                Colors.orange.shade200,
-              ],
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              colors: [AppColors.accent, AppColors.primaryLight],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(size),
-          ),
-        ),
-
-        Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(size),
-                border: Border.all(color: Colors.white, width: 2),
-                image: const DecorationImage(
-                  image: AssetImage("images/paes.png"),
-                  fit: BoxFit.contain,
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.accent.withAlpha(70),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
               ),
-            ),
+            ],
+          ),
+          padding: const EdgeInsets.all(2.5),
+          child: CustomAvatar(
+            avatarUrl: user?.effectiveAvatarUrl,
+            name: user?.name ?? 'Warkop',
+            size: size,
+            borderColor: Colors.white,
+            borderWidth: 2,
           ),
         ),
-      ],
+      ),
     );
   }
 }
